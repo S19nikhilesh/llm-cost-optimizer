@@ -1,3 +1,5 @@
 export function calculateCurrentCost(line) {
-    return 0;
+    const inputCost = (line.requestsPerMonth * line.avgInputTokens / 1_000_000) * line.inputPricePerM;
+    const outputCost = (line.requestsPerMonth * line.avgOutputTokens / 1_000_000) * line.outputPricePerM;
+    return inputCost + outputCost;
 }
