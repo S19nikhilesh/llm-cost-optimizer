@@ -90,10 +90,77 @@ export function calculateCommittedCapacitySavings(remainingCost, pricing) {
 }
 
 export function optimizeLine(line, models, options) {
-    return {
-      currentCost: 0,
-      optimizedCost: 0,
-      totalSavings: 0,
-      leverContributions: { downgrade: 0, caching: 0, batch: 0, routing: 0, committed: 0 },
+    const currentModel = models.find((m) => m.name === line.currentModel);
+    if (!currentModel) {
+      throw new Error(`Unknown model: ${line.currentModel}`);
+    }
+  
+    const currentCost =
+      ((line.requestsPerMonth * line.avgInputTokens) / 1_000_000) * currentModel.inputPricePerM +
+      ((line.requestsPerMonth * line.avgOutputTokens) / 1_000_000) * currentModel.outputPricePerM;
+  
+    // 1. Downgrade — pick the cheapest acceptable model
+    const downgrade = calculateDowngradeSavings(line, models);
+    const afterDowngradeModel = models.find((m) => m.name === downgrade.recommendedModel);
+  
+    const costOnModel = (model, line) =>
+      ((line.requestsPerMonth * line.avgInputTokens) / 1_000_000) * model.inputPricePerM +
+      ((line.requestsPerMonth * line.avgOutputTokens) / 1_000_000) * model.outputPricePerM;
+  
+    let runningCost = costOnModel(afterDowngradeModel, line);
+    const leverContributions = {
+      downgrade: currentCost - runningCost,
+      caching: 0,
+      batch: 0,
+      routing: 0,
+      committed: 0,
     };
-}
+  
+    // 2. Caching — on the downgraded model's prices
+    const caching = calculateCachingSavings(
+      { ...line, inputPricePerM: afterDowngradeModel.inputPricePerM },
+      { cacheReadMultiplier: afterDowngradeModel.cacheReadMultiplier }
+    );
+    leverContributions.caching = caching;
+    runningCost -= caching;
+  
+    // 3. Batch — on the post-caching cost
+    const batch = calculateBatchSavings(
+      {
+        ...line,
+        inputPricePerM: afterDowngradeModel.inputPricePerM,
+        outputPricePerM: afterDowngradeModel.outputPricePerM,
+      },
+      { batchMultiplier: afterDowngradeModel.batchMultiplier }
+    );
+    // Batch savings must be scaled to the post-caching cost, not recomputed on full cost
+    const batchShareOfRunning = runningCost > 0 ? batch / costOnModel(afterDowngradeModel, line) : 0;
+    const batchOnRunning = runningCost * batchShareOfRunning;
+    leverContributions.batch = batchOnRunning;
+    runningCost -= batchOnRunning;
+  
+    // 4. Routing — on the post-batch cost
+    const routing = calculateRoutingSavings(
+      { ...line, currentModel: afterDowngradeModel.name },
+      models,
+      { easyShare: options.easyShare }
+    );
+    const routingShareOfRunning = runningCost > 0 ? routing.savings / costOnModel(afterDowngradeModel, line) : 0;
+    const routingOnRunning = runningCost * routingShareOfRunning;
+    leverContributions.routing = routingOnRunning;
+    runningCost -= routingOnRunning;
+  
+    // 5. Committed capacity — 20% off what remains
+    const committed = calculateCommittedCapacitySavings(runningCost, {
+      committedDiscount: options.committedDiscount,
+    });
+    leverContributions.committed = committed;
+    runningCost -= committed;
+  
+    return {
+      currentCost,
+      optimizedCost: runningCost,
+      totalSavings: currentCost - runningCost,
+      leverContributions,
+    };
+  }
