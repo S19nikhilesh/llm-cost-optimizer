@@ -21,5 +21,38 @@ export function calculateBatchSavings(line, pricing) {
 }
 
 export function calculateDowngradeSavings(line, models) {
-    return { savings: 0, recommendedModel: line.currentModel };
+    const currentModel = models.find((m) => m.name === line.currentModel);
+    if (!currentModel) {
+      throw new Error(`Unknown model: ${line.currentModel}`);
+    }
+  
+    const currentCost =
+      ((line.requestsPerMonth * line.avgInputTokens) / 1_000_000) * currentModel.inputPricePerM +
+      ((line.requestsPerMonth * line.avgOutputTokens) / 1_000_000) * currentModel.outputPricePerM;
+  
+    const allowedTiers = {
+      'must stay frontier': ['frontier'],
+      'good enough': ['mid', 'small'],
+      'cheapest that works': ['frontier', 'mid', 'small'],
+    }[line.qualityRequirement];
+  
+    if (!allowedTiers) {
+      throw new Error(`Unknown quality requirement: ${line.qualityRequirement}`);
+    }
+  
+    const candidates = models
+      .filter((m) => allowedTiers.includes(m.tier))
+      .map((m) => ({
+        model: m,
+        cost:
+          ((line.requestsPerMonth * line.avgInputTokens) / 1_000_000) * m.inputPricePerM +
+          ((line.requestsPerMonth * line.avgOutputTokens) / 1_000_000) * m.outputPricePerM,
+      }))
+      .sort((a, b) => a.cost - b.cost);
+  
+    const best = candidates[0];
+    return {
+      savings: currentCost - best.cost,
+      recommendedModel: best.model.name,
+    };
 }
