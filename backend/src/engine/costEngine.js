@@ -83,4 +83,8 @@ export function calculateRoutingSavings(line, models, options) {
       savings: costFor(currentModel) - best.cost,
       routedModel: best.model.name,
     };
+}
+
+export function calculateCommittedCapacitySavings(remainingCost, pricing) {
+    return 0;
   }
