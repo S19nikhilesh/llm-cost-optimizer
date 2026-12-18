@@ -86,5 +86,5 @@ export function calculateRoutingSavings(line, models, options) {
 }
 
 export function calculateCommittedCapacitySavings(remainingCost, pricing) {
-    return 0;
+    return remainingCost * pricing.committedDiscount;
   }
