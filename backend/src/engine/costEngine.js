@@ -87,4 +87,13 @@ export function calculateRoutingSavings(line, models, options) {
 
 export function calculateCommittedCapacitySavings(remainingCost, pricing) {
     return remainingCost * pricing.committedDiscount;
-  }
+}
+
+export function optimizeLine(line, models, options) {
+    return {
+      currentCost: 0,
+      optimizedCost: 0,
+      totalSavings: 0,
+      leverContributions: { downgrade: 0, caching: 0, batch: 0, routing: 0, committed: 0 },
+    };
+}
