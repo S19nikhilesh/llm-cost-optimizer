@@ -58,5 +58,29 @@ export function calculateDowngradeSavings(line, models) {
 }
 
 export function calculateRoutingSavings(line, models, options) {
-    return { savings: 0, routedModel: line.currentModel };
-}
+    const currentModel = models.find((m) => m.name === line.currentModel);
+    if (!currentModel) {
+      throw new Error(`Unknown model: ${line.currentModel}`);
+    }
+  
+    const easyRequests = line.requestsPerMonth * options.easyShare;
+  
+    const costFor = (model) =>
+      ((easyRequests * line.avgInputTokens) / 1_000_000) * model.inputPricePerM +
+      ((easyRequests * line.avgOutputTokens) / 1_000_000) * model.outputPricePerM;
+  
+    const smallModels = models
+      .filter((m) => m.tier === 'small')
+      .map((m) => ({ model: m, cost: costFor(m) }))
+      .sort((a, b) => a.cost - b.cost);
+  
+    const best = smallModels[0];
+    if (!best) {
+      return { savings: 0, routedModel: line.currentModel };
+    }
+  
+    return {
+      savings: costFor(currentModel) - best.cost,
+      routedModel: best.model.name,
+    };
+  }
