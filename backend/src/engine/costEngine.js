@@ -56,3 +56,7 @@ export function calculateDowngradeSavings(line, models) {
       recommendedModel: best.model.name,
     };
 }
+
+export function calculateRoutingSavings(line, models, options) {
+    return { savings: 0, routedModel: line.currentModel };
+}
