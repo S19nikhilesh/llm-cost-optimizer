@@ -19,3 +19,7 @@ export function calculateBatchSavings(line, pricing) {
     const batchEligibleCost = currentCost * line.batchEligibleShare;
     return batchEligibleCost * (1 - pricing.batchMultiplier);
 }
+
+export function calculateDowngradeSavings(line, models) {
+    return { savings: 0, recommendedModel: line.currentModel };
+}
