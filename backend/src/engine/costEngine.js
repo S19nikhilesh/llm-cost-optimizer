@@ -13,5 +13,9 @@ export function calculateCachingSavings(line, pricing) {
 }
 
 export function calculateBatchSavings(line, pricing) {
-    return 0;
+    const currentCost =
+      ((line.requestsPerMonth * line.avgInputTokens) / 1_000_000) * line.inputPricePerM +
+      ((line.requestsPerMonth * line.avgOutputTokens) / 1_000_000) * line.outputPricePerM;
+    const batchEligibleCost = currentCost * line.batchEligibleShare;
+    return batchEligibleCost * (1 - pricing.batchMultiplier);
 }
