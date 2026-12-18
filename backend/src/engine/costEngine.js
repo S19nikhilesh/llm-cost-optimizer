@@ -11,3 +11,7 @@ export function calculateCachingSavings(line, pricing) {
     const cachedCost = fullCost * pricing.cacheReadMultiplier;
     return fullCost - cachedCost;
 }
+
+export function calculateBatchSavings(line, pricing) {
+    return 0;
+}
