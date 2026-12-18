@@ -5,5 +5,9 @@ export function calculateCurrentCost(line) {
 }
 
 export function calculateCachingSavings(line, pricing) {
-    return 0;
+    const cachedTokensPerRequest = line.avgInputTokens * line.cachedPrefixShare;
+    const cachedTokensPerMonth = line.requestsPerMonth * cachedTokensPerRequest;
+    const fullCost = (cachedTokensPerMonth / 1_000_000) * line.inputPricePerM;
+    const cachedCost = fullCost * pricing.cacheReadMultiplier;
+    return fullCost - cachedCost;
 }
