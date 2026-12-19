@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors'
 import { intakeRouter } from './routes/intake.js';
 import { leadRouter } from './routes/lead.js';
 import { modelsRouter } from './routes/models.js';
@@ -8,6 +9,7 @@ export { resetRateLimiter };
 
 export function createApp() {
   const app = express();
+  app.use(cors());
   app.use(express.json());
   app.get('/', (req, res) => {
     res.status(200).json({ ok: true, status: 'healthy' });
