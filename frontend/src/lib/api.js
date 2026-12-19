@@ -17,3 +17,9 @@ export async function postLead(payload) {
   });
   return res.json();
 }
+
+export async function getModels() {
+    const res = await fetch(`${API_BASE}/api/models`);
+    const data = await res.json();
+    return data.models || [];
+}
