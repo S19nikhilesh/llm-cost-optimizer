@@ -2,6 +2,7 @@ import express from 'express';
 import OpenAI from 'openai';
 import { extractWorkload } from './engine/groqClient.js';
 import { isDailyCapReached, incrementDailyCount } from './engine/dailyCap.js';
+import { Lead } from './models/Lead.js';
 
 let rateLimitStore = new Map();
 
@@ -69,5 +70,20 @@ export function createApp() {
     return res.status(result.ok ? 200 : 502).json(result);
   });
 
+  app.post('/api/lead', rateLimiter, async (req, res) => {
+    const { email, company, role, spendBand } = req.body || {};
+
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ ok: false, error: 'valid email is required' });
+    }
+
+    try {
+      const lead = await Lead.create({ email, company, role, spendBand });
+      return res.status(200).json({ ok: true, id: lead._id.toString() });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: 'failed to save lead' });
+    }
+  });
+  
   return app;
 }
