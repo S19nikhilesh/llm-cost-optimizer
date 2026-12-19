@@ -8,6 +8,9 @@ export { resetRateLimiter };
 export function createApp() {
   const app = express();
   app.use(express.json());
+  app.get('/', (req, res) => {
+    res.status(200).json({ ok: true, status: 'healthy' });
+  });
   app.use('/api/intake', intakeRouter);
   app.use('/api/lead', leadRouter);
   return app;
