@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import WorkloadLineForm from '../components/WorkloadLineForm';
+import PlainEnglishIntake from '../components/PlainEnglishIntake';
 import { getModels } from '../lib/api';
 import { loadWorkload, saveWorkload } from '../lib/storage';
 
@@ -73,6 +74,8 @@ export default function WorkloadPage() {
           </p>
         </header>
 
+        <PlainEnglishIntake onExtracted={(extracted) => setLines(extracted)} />
+          
         <div className="space-y-4">
           {lines.map((line, i) => (
             <WorkloadLineForm

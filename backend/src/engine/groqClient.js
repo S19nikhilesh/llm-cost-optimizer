@@ -28,6 +28,7 @@ Available models:
 ${modelList}
 
 Rules:
+- Use only the exact model name without provider prefix in the model field. Put the provider separately in provider.
 - Extract one line per distinct model+task mentioned.
 - Use only models from the list above.
 - If a value isn't mentioned, infer a reasonable default and keep it realistic.
