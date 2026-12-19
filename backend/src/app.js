@@ -1,7 +1,30 @@
 import express from 'express';
+import OpenAI from 'openai';
+import { extractWorkload } from './engine/groqClient.js';
 
 export function createApp() {
   const app = express();
   app.use(express.json());
+
+  app.post('/api/intake', async (req, res) => {
+    const { text } = req.body || {};
+
+    if (typeof text !== 'string' || text.trim().length === 0) {
+      return res.status(400).json({ ok: false, error: 'text is required', lines: [] });
+    }
+
+    if (text.length > 2000) {
+      return res.status(400).json({ ok: false, error: 'text exceeds 2000 characters', lines: [] });
+    }
+
+    const client = new OpenAI({
+      baseURL: process.env.GROQ_BASE_URL,
+      apiKey: process.env.GROQ_API_KEY,
+    });
+
+    const result = await extractWorkload(text, client);
+    return res.status(result.ok ? 200 : 502).json(result);
+  });
+
   return app;
 }
