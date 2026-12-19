@@ -1,0 +1,19 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+
+export async function postIntake(text) {
+  const res = await fetch(`${API_BASE}/api/intake`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  return res.json();
+}
+
+export async function postLead(payload) {
+  const res = await fetch(`${API_BASE}/api/lead`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
