@@ -24,14 +24,10 @@ export default function WorkloadPage() {
     getModels().then((fetched) => {
       setModels(fetched);
       const saved = loadWorkload();
-      if (saved && saved.length > 0) {
-        setLines(saved);
-      } else {
-        const first = fetched[0] || { provider: 'openai', name: '' };
-        setLines([emptyLine(first.provider, first.name)]);
-      }
+      setLines(saved && saved.length > 0 ? saved : []);
     });
   }, []);
+
 
   useEffect(() => {
     if (lines) saveWorkload(lines);
@@ -75,7 +71,13 @@ export default function WorkloadPage() {
         </header>
 
         <PlainEnglishIntake onExtracted={(extracted) => setLines(extracted)} />
-          
+
+        {lines.length === 0 && (
+        <p className="text-sm text-zinc-500 mb-4">
+          No lines yet. Describe your workload above, or add one manually.
+        </p>
+        )}
+        
         <div className="space-y-4">
           {lines.map((line, i) => (
             <WorkloadLineForm
