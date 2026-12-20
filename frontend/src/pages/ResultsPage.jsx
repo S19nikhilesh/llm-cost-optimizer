@@ -1,6 +1,6 @@
 import { useLocation, Link } from 'react-router-dom';
 import { useState } from 'react';
-import { postReport } from '../lib/api';
+import { postReport, postLead } from '../lib/api';
 
 const LEVER_LABELS = {
   downgrade: 'Model downgrade',
@@ -19,6 +19,14 @@ export default function ResultsPage() {
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState(null);
   const [shareError, setShareError] = useState(null);
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadCompany, setLeadCompany] = useState('');
+  const [leadRole, setLeadRole] = useState('');
+  const [leadSpendBand, setLeadSpendBand] = useState('');
+  const [leadSubmitting, setLeadSubmitting] = useState(false);
+  const [leadSuccess, setLeadSuccess] = useState(false);
+  const [leadError, setLeadError] = useState(null);
+
   const state = location.state;
 
   if (!state || !state.results) {
@@ -50,6 +58,29 @@ export default function ResultsPage() {
     }
   };
 
+  const handleLeadSubmit = async (e) => {
+    e.preventDefault();
+    setLeadSubmitting(true);
+    setLeadError(null);
+    try {
+      const result = await postLead({
+        email: leadEmail,
+        company: leadCompany || undefined,
+        role: leadRole || undefined,
+        spendBand: leadSpendBand || undefined,
+      });
+      if (result.ok) {
+        setLeadSuccess(true);
+      } else {
+        setLeadError(result.error || 'Could not save your email.');
+      }
+    } catch {
+      setLeadError('Could not reach the server.');
+    } finally {
+      setLeadSubmitting(false);
+    }
+  };
+
   const { results} = state;
   const totalSavings = results.totalSavings;
 
@@ -75,7 +106,7 @@ export default function ResultsPage() {
         <header className="mt-6 mb-8">
           <h1 className="text-2xl font-semibold text-zinc-900">Your savings report</h1>
         </header>
-        
+
         <div className="mb-8">
         <button
             type="button"
@@ -184,7 +215,69 @@ export default function ResultsPage() {
             ))}
           </div>
         </section>
-
+        
+        <section className="mb-8">
+            <div className="border border-zinc-200 rounded-lg p-6 bg-white">
+                <h2 className="text-base font-medium text-zinc-900 mb-1">
+                {totalSavings > 1000 ? 'Book a call with Meterline' : 'Save this report'}
+                </h2>
+                <p className="text-sm text-zinc-600 mb-4">
+                {totalSavings > 1000
+                    ? 'Teams saving over $1,000/month can capture more with committed capacity. Drop your email and we\'ll reach out.'
+                    : 'Get a copy of this report and hear when prices drop for your stack.'}
+                </p>
+                {leadSuccess ? (
+                <p className="text-sm text-emerald-700">Thanks — we'll be in touch.</p>
+                ) : (
+                <form onSubmit={handleLeadSubmit} className="space-y-3">
+                    <input
+                    type="email"
+                    required
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="w-full border border-zinc-300 rounded px-3 py-2 text-sm"
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input
+                        type="text"
+                        value={leadCompany}
+                        onChange={(e) => setLeadCompany(e.target.value)}
+                        placeholder="Company (optional)"
+                        className="border border-zinc-300 rounded px-3 py-2 text-sm"
+                    />
+                    <input
+                        type="text"
+                        value={leadRole}
+                        onChange={(e) => setLeadRole(e.target.value)}
+                        placeholder="Role (optional)"
+                        className="border border-zinc-300 rounded px-3 py-2 text-sm"
+                    />
+                    <select
+                        value={leadSpendBand}
+                        onChange={(e) => setLeadSpendBand(e.target.value)}
+                        className="border border-zinc-300 rounded px-3 py-2 text-sm bg-white"
+                    >
+                        <option value="">Monthly LLM spend</option>
+                        <option value="under-100">Under $100</option>
+                        <option value="100-1000">$100 – $1k</option>
+                        <option value="1k-10k">$1k – $10k</option>
+                        <option value="10k-plus">$10k+</option>
+                    </select>
+                    </div>
+                    <button
+                    type="submit"
+                    disabled={leadSubmitting}
+                    className="px-4 py-2 text-sm bg-zinc-900 text-white rounded hover:bg-zinc-800 disabled:bg-zinc-300"
+                    >
+                    {leadSubmitting ? 'Saving…' : totalSavings > 1000 ? 'Request a call' : 'Save report'}
+                    </button>
+                    {leadError && <p className="text-sm text-red-600">{leadError}</p>}
+                </form>
+                )}
+            </div>
+        </section>
+        
         <div className="text-xs text-zinc-400">
           Savings are estimates based on published list prices and assumed routing share. Review the
           assumptions before acting.
