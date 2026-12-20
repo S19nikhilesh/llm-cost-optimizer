@@ -31,6 +31,6 @@ describe('GET /api/og-image/:id', () => {
     const res = await request(app).get(`/api/og-image/${post.body.id}`);
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/svg/i);
-    expect(res.text).toContain('$5,673.89');
+    expect(res.body.toString()).toContain('$5,673.89');
   });
 });
