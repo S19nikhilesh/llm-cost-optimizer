@@ -3,6 +3,7 @@ import cors from 'cors'
 import { intakeRouter } from './routes/intake.js';
 import { leadRouter } from './routes/lead.js';
 import { modelsRouter } from './routes/models.js';
+import { optimizeRouter } from './routes/optimize.js';
 import { resetRateLimiter } from './middleware/rateLimiter.js';
 
 export { resetRateLimiter };
@@ -17,5 +18,7 @@ export function createApp() {
   app.use('/api/intake', intakeRouter);
   app.use('/api/lead', leadRouter);
   app.use('/api/models', modelsRouter);
+  app.use('/api/optimize', optimizeRouter);
+  
   return app;
 }
