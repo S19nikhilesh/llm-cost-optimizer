@@ -42,7 +42,7 @@ reportPageRouter.get('/:id', async (req, res) => {
 </head>
 <body>
   <p>Loading report… <a href="${FRONTEND_URL}/report/${req.params.id}">Open the report</a></p>
-  <script>window.location.replace("${FRONTEND_URL}/report/${req.params.id}");</script>
+  <script>window.location.replace("${FRONTEND_URL}/report-view/${req.params.id}") ;</script>
 </body>
 </html>`;
 
