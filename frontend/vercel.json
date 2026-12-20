@@ -1,3 +1,6 @@
 {
-    "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
+    "rewrites": [
+      { "source": "/report/:id", "destination": "https://llm-cost-optimizer-api-kxcj.onrender.com/report-page/:id" },
+      { "source": "/(.*)", "destination": "/index.html" }
+    ]
+  }
