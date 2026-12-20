@@ -32,3 +32,17 @@ export async function postOptimize(lines) {
   });
   return res.json();
 }
+
+export async function postReport(results) {
+  const res = await fetch(`${API_BASE}/api/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ results }),
+  });
+  return res.json();
+}
+
+export async function getReport(id) {
+  const res = await fetch(`${API_BASE}/api/report/${id}`);
+  return res.json();
+}

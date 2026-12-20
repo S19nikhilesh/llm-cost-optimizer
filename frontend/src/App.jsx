@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import WorkloadPage from './pages/WorkloadPage';
 import ResultsPage from './pages/ResultsPage';
+import PublicReportPage from './pages/PublicReportPage';
 
 export default function App() {
   return (
@@ -8,6 +9,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<WorkloadPage />} />
         <Route path="/results" element={<ResultsPage />} />
+        <Route path="/report/:id" element={<PublicReportPage />} />
       </Routes>
     </BrowserRouter>
   );

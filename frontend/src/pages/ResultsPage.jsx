@@ -1,4 +1,6 @@
 import { useLocation, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { postReport } from '../lib/api';
 
 const LEVER_LABELS = {
   downgrade: 'Model downgrade',
@@ -14,6 +16,9 @@ function formatMoney(n) {
 
 export default function ResultsPage() {
   const location = useLocation();
+  const [sharing, setSharing] = useState(false);
+  const [shareUrl, setShareUrl] = useState(null);
+  const [shareError, setShareError] = useState(null);
   const state = location.state;
 
   if (!state || !state.results) {
@@ -27,6 +32,24 @@ export default function ResultsPage() {
     );
   }
 
+  const handleShare = async () => {
+    setSharing(true);
+    setShareError(null);
+    try {
+      const result = await postReport(results);
+      if (result.ok) {
+        const url = `${window.location.origin}/report/${result.id}`;
+        setShareUrl(url);
+      } else {
+        setShareError(result.error || 'Could not create share link.');
+      }
+    } catch {
+      setShareError('Could not reach the server.');
+    } finally {
+      setSharing(false);
+    }
+  };
+
   const { results} = state;
   const totalSavings = results.totalSavings;
 
@@ -39,6 +62,9 @@ export default function ResultsPage() {
     },
     {}
   );
+
+  
+
   const leverMax = Math.max(...Object.values(leverTotals), 1);
 
   return (
@@ -49,6 +75,24 @@ export default function ResultsPage() {
         <header className="mt-6 mb-8">
           <h1 className="text-2xl font-semibold text-zinc-900">Your savings report</h1>
         </header>
+        
+        <div className="mb-8">
+        <button
+            type="button"
+            onClick={handleShare}
+            disabled={sharing}
+            className="px-4 py-2 text-sm border border-zinc-300 rounded hover:bg-zinc-100 disabled:opacity-50"
+        >
+            {sharing ? 'Creating link…' : 'Get shareable link'}
+        </button>
+        {shareUrl && (
+            <div className="mt-3 text-sm">
+            <span className="text-zinc-500">Public link: </span>
+            <a href={shareUrl} className="text-zinc-900 underline break-all">{shareUrl}</a>
+            </div>
+        )}
+        {shareError && <p className="mt-2 text-sm text-red-600">{shareError}</p>}
+        </div>
 
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <div className="border border-zinc-200 rounded-lg p-5 bg-white">
