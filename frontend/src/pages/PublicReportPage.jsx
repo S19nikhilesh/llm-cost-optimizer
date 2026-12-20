@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getReport } from '../lib/api';
 
+const LEVER_LABELS = {
+  downgrade: 'Model downgrade',
+  caching: 'Prompt caching',
+  batch: 'Batch pricing',
+  routing: 'Smart routing',
+  committed: 'Committed capacity',
+};
+
 function formatMoney(n) {
   return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -12,10 +20,12 @@ export default function PublicReportPage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    getReport(id).then((data) => {
-      if (data.ok) setReport(data.report);
-      else setError('Report not found');
-    }).catch(() => setError('Could not load report'));
+    getReport(id)
+      .then((data) => {
+        if (data.ok) setReport(data.report);
+        else setError('Report not found');
+      })
+      .catch(() => setError('Could not load report'));
   }, [id]);
 
   if (error) {
@@ -33,6 +43,17 @@ export default function PublicReportPage() {
       </div>
     );
   }
+
+  const leverTotals = (report.lines || []).reduce(
+    (acc, line) => {
+      Object.entries(line.leverContributions || {}).forEach(([k, v]) => {
+        acc[k] = (acc[k] || 0) + v;
+      });
+      return acc;
+    },
+    {}
+  );
+  const leverMax = Math.max(...Object.values(leverTotals), 1);
 
   return (
     <div className="min-h-screen bg-zinc-50">
@@ -57,7 +78,68 @@ export default function PublicReportPage() {
           </div>
         </section>
 
-        <Link to="/" className="text-sm text-zinc-600 underline">Run your own</Link>
+        {(report.lines || []).length > 0 && (
+          <section className="mb-8">
+            <h2 className="text-base font-medium text-zinc-900 mb-3">Per-line breakdown</h2>
+            <div className="space-y-3">
+              {report.lines.map((line, i) => (
+                <div key={i} className="border border-zinc-200 rounded-lg p-4 bg-white">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <p className="text-sm font-medium text-zinc-900">Line {i + 1}</p>
+                      <p className="text-xs text-zinc-500">
+                        {line.currentModel} → {line.recommendedModel}
+                      </p>
+                    </div>
+                    <p className="text-sm font-semibold text-emerald-700">
+                      −{formatMoney(line.totalSavings)}/mo
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs text-zinc-600 mt-3">
+                    <div>Current: {formatMoney(line.currentCost)}</div>
+                    <div>Optimised: {formatMoney(line.optimizedCost)}</div>
+                  </div>
+                  {line.topModels && line.topModels.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-xs text-zinc-500 mb-1">Top models</p>
+                      <div className="space-y-1">
+                        {line.topModels.map((m) => (
+                          <div key={m.name} className="flex justify-between text-xs text-zinc-600">
+                            <span>{m.name} ({m.tier})</span>
+                            <span>{formatMoney(m.monthlyCost)}/mo</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {Object.keys(leverTotals).length > 0 && (
+          <section className="mb-8">
+            <h2 className="text-base font-medium text-zinc-900 mb-3">Where the savings come from</h2>
+            <div className="border border-zinc-200 rounded-lg p-5 bg-white space-y-3">
+              {Object.entries(leverTotals).map(([key, value]) => (
+                <div key={key}>
+                  <div className="flex justify-between text-xs text-zinc-600 mb-1">
+                    <span>{LEVER_LABELS[key] || key}</span>
+                    <span>{formatMoney(value)}/mo</span>
+                  </div>
+                  <div className="h-2 bg-zinc-100 rounded overflow-hidden">
+                    <div className="h-full bg-zinc-900" style={{ width: `${(value / leverMax) * 100}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="mt-8">
+          <Link to="/" className="text-sm text-zinc-900 underline">Run your own</Link>
+        </div>
       </div>
     </div>
   );
