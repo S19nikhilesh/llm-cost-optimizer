@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import WorkloadLineForm from '../components/WorkloadLineForm';
 import PlainEnglishIntake from '../components/PlainEnglishIntake';
-import { getModels } from '../lib/api';
+import { getModels,postOptimize } from '../lib/api';
 import { loadWorkload, saveWorkload } from '../lib/storage';
+import { useNavigate } from 'react-router-dom';
 
 const emptyLine = (provider = 'openai', model = '') => ({
   provider,
@@ -19,6 +20,9 @@ const emptyLine = (provider = 'openai', model = '') => ({
 export default function WorkloadPage() {
   const [models, setModels] = useState([]);
   const [lines, setLines] = useState(null);
+  const navigate = useNavigate();
+  const [calculating, setCalculating] = useState(false);
+  const [calcError, setCalcError] = useState(null);
 
   useEffect(() => {
     getModels().then((fetched) => {
@@ -42,12 +46,37 @@ export default function WorkloadPage() {
     setLines(lines.filter((_, i) => i !== index));
   };
 
-  const updateLine = (index, field, value) => {
+  const updateLine = (index, fieldOrObj, value) => {
     setLines(
-      lines.map((line, i) =>
-        i === index ? { ...line, [field]: value } : line
-      )
+      lines.map((line, i) => {
+        if (i !== index) return line;
+        if (typeof fieldOrObj === 'object') {
+          return { ...line, ...fieldOrObj };
+        }
+        return { ...line, [fieldOrObj]: value };
+      })
     );
+  };
+
+  const handleCalculate = async () => {
+    if (lines.length === 0) {
+      setCalcError('Add at least one line first.');
+      return;
+    }
+    setCalculating(true);
+    setCalcError(null);
+    try {
+      const result = await postOptimize(lines);
+      if (result.ok) {
+        navigate('/results', { state: { results: result, lines } });
+      } else {
+        setCalcError(result.error || 'Could not calculate. Check your inputs.');
+      }
+    } catch {
+      setCalcError('Could not reach the server.');
+    } finally {
+      setCalculating(false);
+    }
   };
 
   if (!lines) {
@@ -98,6 +127,18 @@ export default function WorkloadPage() {
         >
           + Add line
         </button>
+
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={handleCalculate}
+            disabled={calculating || lines.length === 0}
+            className="px-5 py-2.5 text-sm bg-zinc-900 text-white rounded hover:bg-zinc-800 disabled:bg-zinc-300 disabled:cursor-not-allowed"
+          >
+          {calculating ? 'Calculating…' : 'Calculate savings'}
+           </button>
+          {calcError && <p className="mt-2 text-sm text-red-600">{calcError}</p>}
+        </div>
       </div>
     </div>
   );

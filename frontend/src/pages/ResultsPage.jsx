@@ -1,0 +1,151 @@
+import { useLocation, Link } from 'react-router-dom';
+
+const LEVER_LABELS = {
+  downgrade: 'Model downgrade',
+  caching: 'Prompt caching',
+  batch: 'Batch pricing',
+  routing: 'Smart routing',
+  committed: 'Committed capacity',
+};
+
+function formatMoney(n) {
+  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export default function ResultsPage() {
+  const location = useLocation();
+  const state = location.state;
+
+  if (!state || !state.results) {
+    return (
+      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-zinc-600 text-sm mb-3">No results to show.</p>
+          <Link to="/" className="text-sm underline text-zinc-900">Start over</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const { results} = state;
+  const totalSavings = results.totalSavings;
+
+  const leverTotals = results.lines.reduce(
+    (acc, line) => {
+      Object.entries(line.leverContributions || {}).forEach(([k, v]) => {
+        acc[k] = (acc[k] || 0) + v;
+      });
+      return acc;
+    },
+    {}
+  );
+  const leverMax = Math.max(...Object.values(leverTotals), 1);
+
+  return (
+    <div className="min-h-screen bg-zinc-50">
+      <div className="max-w-4xl mx-auto px-4 py-10">
+        <Link to="/" className="text-sm text-zinc-500 hover:text-zinc-900">← Back</Link>
+
+        <header className="mt-6 mb-8">
+          <h1 className="text-2xl font-semibold text-zinc-900">Your savings report</h1>
+        </header>
+
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="border border-zinc-200 rounded-lg p-5 bg-white">
+            <p className="text-xs text-zinc-500 mb-1">Current monthly spend</p>
+            <p className="text-2xl font-semibold text-zinc-900">{formatMoney(results.totalCurrentCost)}</p>
+          </div>
+          <div className="border border-zinc-200 rounded-lg p-5 bg-white">
+            <p className="text-xs text-zinc-500 mb-1">Optimised monthly spend</p>
+            <p className="text-2xl font-semibold text-zinc-900">{formatMoney(results.totalOptimizedCost)}</p>
+          </div>
+          <div className="border border-emerald-200 rounded-lg p-5 bg-emerald-50">
+            <p className="text-xs text-emerald-700 mb-1">Annual savings</p>
+            <p className="text-2xl font-semibold text-emerald-800">{formatMoney(results.annualSavings)}</p>
+          </div>
+        </section>
+
+        {totalSavings > 1000 && (
+          <section className="border border-zinc-900 bg-zinc-900 text-white rounded-lg p-6 mb-8">
+            <h2 className="text-lg font-medium mb-1">Capture more of this saving with Meterline</h2>
+            <p className="text-sm text-zinc-300">
+              At {formatMoney(totalSavings)}/month in potential savings, committed capacity and routing
+              through Meterline can lock in a larger share. Book a call to see the numbers for your stack.
+            </p>
+          </section>
+        )}
+
+        {totalSavings < 50 && (
+          <section className="border border-zinc-200 bg-white rounded-lg p-6 mb-8">
+            <h2 className="text-base font-medium text-zinc-900 mb-1">Your setup is already efficient</h2>
+            <p className="text-sm text-zinc-600">
+              We found less than $50/month in savings. No inflated numbers — this is an honest read.
+              We can notify you when prices drop for your stack.
+            </p>
+          </section>
+        )}
+
+        <section className="mb-8">
+          <h2 className="text-base font-medium text-zinc-900 mb-3">Per-line breakdown</h2>
+          <div className="space-y-3">
+            {results.lines.map((line, i) => (
+              <div key={i} className="border border-zinc-200 rounded-lg p-4 bg-white">
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <p className="text-sm font-medium text-zinc-900">Line {i + 1}</p>
+                    <p className="text-xs text-zinc-500">
+                      {line.currentModel} → {line.recommendedModel}
+                    </p>
+                  </div>
+                  <p className="text-sm font-semibold text-emerald-700">
+                    −{formatMoney(line.totalSavings)}/mo
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs text-zinc-600 mt-3">
+                  <div>Current: {formatMoney(line.currentCost)}</div>
+                  <div>Optimised: {formatMoney(line.optimizedCost)}</div>
+                </div>
+                <div className="mt-3">
+                  <p className="text-xs text-zinc-500 mb-1">Top models</p>
+                  <div className="space-y-1">
+                    {line.topModels.map((m) => (
+                      <div key={m.name} className="flex justify-between text-xs text-zinc-600">
+                        <span>{m.name} ({m.tier})</span>
+                        <span>{formatMoney(m.monthlyCost)}/mo</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-base font-medium text-zinc-900 mb-3">Where the savings come from</h2>
+          <div className="border border-zinc-200 rounded-lg p-5 bg-white space-y-3">
+            {Object.entries(leverTotals).map(([key, value]) => (
+              <div key={key}>
+                <div className="flex justify-between text-xs text-zinc-600 mb-1">
+                  <span>{LEVER_LABELS[key] || key}</span>
+                  <span>{formatMoney(value)}/mo</span>
+                </div>
+                <div className="h-2 bg-zinc-100 rounded overflow-hidden">
+                  <div
+                    className="h-full bg-zinc-900"
+                    style={{ width: `${(value / leverMax) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="text-xs text-zinc-400">
+          Savings are estimates based on published list prices and assumed routing share. Review the
+          assumptions before acting.
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -29,8 +29,7 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
   const handleProviderChange = (e) => {
     const newProvider = e.target.value;
     const firstModel = models.find((m) => m.provider === newProvider);
-    onChange('provider', newProvider);
-    onChange('model', firstModel ? firstModel.name : '');
+    onChange({ provider: newProvider, model: firstModel ? firstModel.name : '' });
   };
 
   return (

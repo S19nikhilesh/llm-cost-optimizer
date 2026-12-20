@@ -23,3 +23,12 @@ export async function getModels() {
     const data = await res.json();
     return data.models || [];
 }
+
+export async function postOptimize(lines) {
+  const res = await fetch(`${API_BASE}/api/optimize`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lines }),
+  });
+  return res.json();
+}
