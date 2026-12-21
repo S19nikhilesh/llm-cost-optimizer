@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+body {
+  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

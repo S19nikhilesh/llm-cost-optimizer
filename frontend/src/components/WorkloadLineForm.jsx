@@ -15,12 +15,16 @@ const QUALITY_REQUIREMENTS = [
   'cheapest that works',
 ];
 
+const fieldClass =
+  'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600';
+const labelClass = 'block text-sm font-semibold text-gray-700 mb-1';
+
 function InferredBadge({ line, field }) {
   const inferred =
     Array.isArray(line.inferredFields) && line.inferredFields.includes(field);
   if (!inferred) return null;
   return (
-    <span className="ml-1 text-[10px] text-amber-700 bg-amber-100 px-1 rounded">AI</span>
+    <span className="ml-1.5 text-xs font-bold text-gray-900 bg-yellow-200 px-1.5 rounded-sm">AI</span>
   );
 }
 
@@ -41,14 +45,66 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
     onChange({ provider: newProvider, model: firstModel ? firstModel.name : '' });
   };
 
+  const numberField = (label, field) => (
+    <div>
+      <label className={labelClass}>
+        {label}
+        <InferredBadge line={line} field={field} />
+      </label>
+      <input
+        type="number"
+        min="1"
+        value={line[field]}
+        onChange={(e) => onChange(field, Number(e.target.value))}
+        className={fieldClass}
+      />
+    </div>
+  );
+
+  const selectField = (label, field, options) => (
+    <div>
+      <label className={labelClass}>
+        {label}
+        <InferredBadge line={line} field={field} />
+      </label>
+      <select
+        value={line[field]}
+        onChange={(e) => onChange(field, e.target.value)}
+        className={fieldClass}
+      >
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const shareField = (label, field) => (
+    <div>
+      <label className={labelClass}>
+        {label}: {Math.round((line[field] || 0) * 100)}%
+        <InferredBadge line={line} field={field} />
+      </label>
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        value={line[field]}
+        onChange={(e) => onChange(field, Number(e.target.value))}
+        className="w-full accent-gray-700"
+      />
+    </div>
+  );
+
   return (
-    <div className="border border-zinc-200 rounded-lg p-4 bg-white">
+    <div className="border border-gray-200 rounded-lg p-4 bg-white">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-zinc-700">Line {index + 1}</h3>
+        <h3 className="font-extrabold text-gray-900">Line {index + 1}</h3>
         <button
           type="button"
           onClick={onRemove}
-          className="text-sm text-zinc-500 hover:text-red-600"
+          className="text-sm text-gray-500 hover:text-red-600"
         >
           Remove
         </button>
@@ -56,12 +112,8 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm text-zinc-600 mb-1">Provider</label>
-          <select
-            value={line.provider}
-            onChange={handleProviderChange}
-            className="w-full border border-zinc-300 rounded px-3 py-2 text-sm bg-white"
-          >
+          <label className={labelClass}>Provider</label>
+          <select value={line.provider} onChange={handleProviderChange} className={fieldClass}>
             {providers.map((p) => (
               <option key={p} value={p}>{p}</option>
             ))}
@@ -69,11 +121,11 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
         </div>
 
         <div>
-          <label className="block text-sm text-zinc-600 mb-1">Model</label>
+          <label className={labelClass}>Model</label>
           <select
             value={line.model}
             onChange={(e) => onChange('model', e.target.value)}
-            className="w-full border border-zinc-300 rounded px-3 py-2 text-sm bg-white"
+            className={fieldClass}
           >
             {modelsForProvider.map((m) => (
               <option key={m.name} value={m.name}>
@@ -83,112 +135,18 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
           </select>
         </div>
 
-        <div>
-          <label className="block text-sm text-zinc-600 mb-1">
-            Requests / month
-            <InferredBadge line={line} field="requestsPerMonth" />
-          </label>
-          <input
-            type="number"
-            min="1"
-            value={line.requestsPerMonth}
-            onChange={(e) => onChange('requestsPerMonth', Number(e.target.value))}
-            className="w-full border border-zinc-300 rounded px-3 py-2 text-sm"
-          />
-        </div>
+        {numberField('Requests / month', 'requestsPerMonth')}
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm text-zinc-600 mb-1">
-              Avg input tokens
-              <InferredBadge line={line} field="avgInputTokens" />
-            </label>
-            <input
-              type="number"
-              min="1"
-              value={line.avgInputTokens}
-              onChange={(e) => onChange('avgInputTokens', Number(e.target.value))}
-              className="w-full border border-zinc-300 rounded px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-zinc-600 mb-1">
-              Avg output tokens
-              <InferredBadge line={line} field="avgOutputTokens" />
-            </label>
-            <input
-              type="number"
-              min="1"
-              value={line.avgOutputTokens}
-              onChange={(e) => onChange('avgOutputTokens', Number(e.target.value))}
-              className="w-full border border-zinc-300 rounded px-3 py-2 text-sm"
-            />
-          </div>
+          {numberField('Avg input tokens', 'avgInputTokens')}
+          {numberField('Avg output tokens', 'avgOutputTokens')}
         </div>
 
-        <div>
-          <label className="block text-sm text-zinc-600 mb-1">
-            Task type
-            <InferredBadge line={line} field="taskType" />
-          </label>
-          <select
-            value={line.taskType}
-            onChange={(e) => onChange('taskType', e.target.value)}
-            className="w-full border border-zinc-300 rounded px-3 py-2 text-sm bg-white"
-          >
-            {TASK_TYPES.map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </div>
+        {selectField('Task type', 'taskType', TASK_TYPES)}
+        {selectField('Quality requirement', 'qualityRequirement', QUALITY_REQUIREMENTS)}
 
-        <div>
-          <label className="block text-sm text-zinc-600 mb-1">
-            Quality requirement
-            <InferredBadge line={line} field="qualityRequirement" />
-          </label>
-          <select
-            value={line.qualityRequirement}
-            onChange={(e) => onChange('qualityRequirement', e.target.value)}
-            className="w-full border border-zinc-300 rounded px-3 py-2 text-sm bg-white"
-          >
-            {QUALITY_REQUIREMENTS.map((q) => (
-              <option key={q} value={q}>{q}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm text-zinc-600 mb-1">
-            Repeated prefix share: {Math.round((line.cachedPrefixShare || 0) * 100)}%
-            <InferredBadge line={line} field="cachedPrefixShare" />
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value={line.cachedPrefixShare}
-            onChange={(e) => onChange('cachedPrefixShare', Number(e.target.value))}
-            className="w-full"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm text-zinc-600 mb-1">
-            Batch-eligible share: {Math.round((line.batchEligibleShare || 0) * 100)}%
-            <InferredBadge line={line} field="batchEligibleShare" />
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value={line.batchEligibleShare}
-            onChange={(e) => onChange('batchEligibleShare', Number(e.target.value))}
-            className="w-full"
-          />
-        </div>
+        {shareField('Repeated prefix share', 'cachedPrefixShare')}
+        {shareField('Batch-eligible share', 'batchEligibleShare')}
       </div>
     </div>
   );

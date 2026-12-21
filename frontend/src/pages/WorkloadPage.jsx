@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import WorkloadLineForm from '../components/WorkloadLineForm';
 import PlainEnglishIntake from '../components/PlainEnglishIntake';
-import { getModels,postOptimize } from '../lib/api';
+import Layout from '../components/Layout';
+import { getModels, postOptimize } from '../lib/api';
 import { loadWorkload, saveWorkload } from '../lib/storage';
 import { useNavigate } from 'react-router-dom';
 
@@ -32,7 +33,6 @@ export default function WorkloadPage() {
     });
   }, []);
 
-
   useEffect(() => {
     if (lines) saveWorkload(lines);
   }, [lines]);
@@ -50,12 +50,12 @@ export default function WorkloadPage() {
     setLines(
       lines.map((line, i) => {
         if (i !== index) return line;
-  
+
         const updated =
           typeof fieldOrObj === 'object'
             ? { ...line, ...fieldOrObj }
             : { ...line, [fieldOrObj]: value };
-  
+
         if (Array.isArray(updated.inferredFields)) {
           const editedFields =
             typeof fieldOrObj === 'object' ? Object.keys(fieldOrObj) : [fieldOrObj];
@@ -63,7 +63,7 @@ export default function WorkloadPage() {
             (f) => !editedFields.includes(f)
           );
         }
-  
+
         return updated;
       })
     );
@@ -92,65 +92,67 @@ export default function WorkloadPage() {
 
   if (!lines) {
     return (
-      <div className="min-h-screen bg-zinc-50 flex items-center justify-center">
-        <p className="text-sm text-zinc-500">Loading…</p>
-      </div>
+      <Layout>
+        <p className="py-16 text-center text-sm text-gray-500">Loading…</p>
+      </Layout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <div className="max-w-4xl mx-auto px-4 py-10">
-        <header className="mb-8">
-          <h1 className="text-2xl font-semibold text-zinc-900">
-            LLM Cost Optimizer
-          </h1>
-          <p className="text-sm text-zinc-600 mt-1">
-            Enter your workload to see where you can save.
-          </p>
-        </header>
+    <Layout>
+      <div>
+        <div className="max-w-4xl mx-auto">
+          <header className="mb-8">
+            <h1 className="text-2xl font-extrabold text-gray-900">
+              LLM Cost Optimizer
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">
+              Enter your workload to see where you can save.
+            </p>
+          </header>
 
-        <PlainEnglishIntake onExtracted={(extracted) => setLines(extracted)} />
+          <PlainEnglishIntake onExtracted={(extracted) => setLines(extracted)} />
 
-        {lines.length === 0 && (
-        <p className="text-sm text-zinc-500 mb-4">
-          No lines yet. Describe your workload above, or add one manually.
-        </p>
-        )}
-        
-        <div className="space-y-4">
-          {lines.map((line, i) => (
-            <WorkloadLineForm
-              key={i}
-              line={line}
-              models={models}
-              index={i}
-              onChange={(field, value) => updateLine(i, field, value)}
-              onRemove={() => removeLine(i)}
-            />
-          ))}
-        </div>
+          {lines.length === 0 && (
+            <p className="text-sm text-gray-500 mb-4">
+              No lines yet. Describe your workload above, or add one manually.
+            </p>
+          )}
 
-        <button
-          type="button"
-          onClick={addLine}
-          className="mt-4 px-4 py-2 text-sm border border-zinc-300 rounded hover:bg-zinc-100"
-        >
-          + Add line
-        </button>
+          <div className="space-y-4">
+            {lines.map((line, i) => (
+              <WorkloadLineForm
+                key={i}
+                line={line}
+                models={models}
+                index={i}
+                onChange={(field, value) => updateLine(i, field, value)}
+                onRemove={() => removeLine(i)}
+              />
+            ))}
+          </div>
 
-        <div className="mt-6">
           <button
             type="button"
-            onClick={handleCalculate}
-            disabled={calculating || lines.length === 0}
-            className="px-5 py-2.5 text-sm bg-zinc-900 text-white rounded hover:bg-zinc-800 disabled:bg-zinc-300 disabled:cursor-not-allowed"
+            onClick={addLine}
+            className="mt-4 px-4 py-2 text-sm font-semibold text-gray-900 border border-gray-900 rounded hover:bg-gray-100"
           >
-          {calculating ? 'Calculating…' : 'Calculate savings'}
-           </button>
-          {calcError && <p className="mt-2 text-sm text-red-600">{calcError}</p>}
+            + Add line
+          </button>
+
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={handleCalculate}
+              disabled={calculating || lines.length === 0}
+              className="px-5 py-2.5 text-sm font-semibold bg-gray-900 text-white rounded hover:bg-black disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed"
+            >
+              {calculating ? 'Calculating…' : 'Calculate savings'}
+            </button>
+            {calcError && <p className="mt-2 text-sm text-red-600">{calcError}</p>}
+          </div>
         </div>
       </div>
-    </div>
+    </Layout>
   );
 }
