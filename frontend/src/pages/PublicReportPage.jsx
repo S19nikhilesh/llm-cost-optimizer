@@ -18,7 +18,24 @@ export default function PublicReportPage() {
   const { id } = useParams();
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
+  const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (window.location.pathname.startsWith('/report-view/')) {
+      window.history.replaceState(null, '', `/report/${id}`);
+    }
+  }, [id]);
+
+  const handleCopy = async () => {
+    const url = `${window.location.origin}/report/${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard may be blocked — ignore
+    }
+  };
   useEffect(() => {
     getReport(id)
       .then((data) => {
@@ -61,6 +78,13 @@ export default function PublicReportPage() {
         <header className="mb-8">
           <h1 className="text-2xl font-semibold text-zinc-900">LLM savings report</h1>
           <p className="text-sm text-zinc-500 mt-1">Shared with you</p>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="mt-2 px-3 py-1.5 text-xs border border-zinc-300 rounded hover:bg-zinc-100"
+          >
+            {copied ? 'Copied!' : 'Copy share link'}
+          </button>
         </header>
 
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

@@ -10,6 +10,7 @@ export default function App() {
         <Route path="/" element={<WorkloadPage />} />
         <Route path="/results" element={<ResultsPage />} />
         <Route path="/report-view/:id" element={<PublicReportPage />} />
+        <Route path="/report/:id" element={<PublicReportPage />} />
       </Routes>
     </BrowserRouter>
   );
