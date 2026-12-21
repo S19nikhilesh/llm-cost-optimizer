@@ -63,11 +63,23 @@ export default function ResultsPage() {
     setLeadSubmitting(true);
     setLeadError(null);
     try {
+      // Ensure report is saved so we have a URL
+      let url = shareUrl;
+      if (!url) {
+        const reportRes = await postReport(results);
+        if (reportRes.ok) {
+          url = `${window.location.origin}/report/${reportRes.id}`;
+          setShareUrl(url);
+        }
+      }
+  
       const result = await postLead({
         email: leadEmail,
         company: leadCompany || undefined,
         role: leadRole || undefined,
         spendBand: leadSpendBand || undefined,
+        reportUrl: url || undefined,
+        savings: formatMoney(results.annualSavings),
       });
       if (result.ok) {
         setLeadSuccess(true);
