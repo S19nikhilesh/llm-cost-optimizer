@@ -7,6 +7,12 @@ export const optimizeRouter = express.Router();
 
 const OPTIONS = { easyShare: 0.3, committedDiscount: 0.2 };
 
+const TRADE_OFFS = {
+  frontier: 'Highest quality, most expensive',
+  mid: 'Balanced quality and cost',
+  small: 'Cheapest, best for simple tasks',
+};
+
 function topThreeModels(line) {
   const allowedTiers = {
     'must stay frontier': ['frontier'],
@@ -21,6 +27,7 @@ function topThreeModels(line) {
       tier: m.tier,
       inputPricePerM: m.inputPricePerM,
       outputPricePerM: m.outputPricePerM,
+      tradeOff: TRADE_OFFS[m.tier] || '',
       monthlyCost:
         ((line.requestsPerMonth * line.avgInputTokens) / 1_000_000) * m.inputPricePerM +
         ((line.requestsPerMonth * line.avgOutputTokens) / 1_000_000) * m.outputPricePerM,

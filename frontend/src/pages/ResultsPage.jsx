@@ -182,11 +182,15 @@ export default function ResultsPage() {
                 </div>
                 <div className="mt-3">
                   <p className="text-xs text-zinc-500 mb-1">Top models</p>
+                  <p className="text-xs text-zinc-400 mb-1">Monthly cost on each model before caching/batch/committed levers</p>
                   <div className="space-y-1">
                     {line.topModels.map((m) => (
-                      <div key={m.name} className="flex justify-between text-xs text-zinc-600">
-                        <span>{m.name} ({m.tier})</span>
-                        <span>{formatMoney(m.monthlyCost)}/mo</span>
+                      <div key={m.name} className="text-xs text-zinc-600">
+                        <div className="flex justify-between">
+                          <span>{m.name} ({m.tier})</span>
+                          <span>{formatMoney(m.monthlyCost)}/mo</span>
+                        </div>
+                        {m.tradeOff && <p className="text-zinc-400">{m.tradeOff}</p>}
                       </div>
                     ))}
                   </div>
