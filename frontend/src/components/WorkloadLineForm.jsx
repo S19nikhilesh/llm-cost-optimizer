@@ -15,6 +15,15 @@ const QUALITY_REQUIREMENTS = [
   'cheapest that works',
 ];
 
+function InferredBadge({ line, field }) {
+  const inferred =
+    Array.isArray(line.inferredFields) && line.inferredFields.includes(field);
+  if (!inferred) return null;
+  return (
+    <span className="ml-1 text-[10px] text-amber-700 bg-amber-100 px-1 rounded">AI</span>
+  );
+}
+
 export default function WorkloadLineForm({ line, models, index, onChange, onRemove }) {
   const providers = useMemo(
     () => [...new Set(models.map((m) => m.provider))],
@@ -75,7 +84,10 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
         </div>
 
         <div>
-          <label className="block text-sm text-zinc-600 mb-1">Requests / month</label>
+          <label className="block text-sm text-zinc-600 mb-1">
+            Requests / month
+            <InferredBadge line={line} field="requestsPerMonth" />
+          </label>
           <input
             type="number"
             min="1"
@@ -87,7 +99,10 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm text-zinc-600 mb-1">Avg input tokens</label>
+            <label className="block text-sm text-zinc-600 mb-1">
+              Avg input tokens
+              <InferredBadge line={line} field="avgInputTokens" />
+            </label>
             <input
               type="number"
               min="1"
@@ -97,7 +112,10 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
             />
           </div>
           <div>
-            <label className="block text-sm text-zinc-600 mb-1">Avg output tokens</label>
+            <label className="block text-sm text-zinc-600 mb-1">
+              Avg output tokens
+              <InferredBadge line={line} field="avgOutputTokens" />
+            </label>
             <input
               type="number"
               min="1"
@@ -109,7 +127,10 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
         </div>
 
         <div>
-          <label className="block text-sm text-zinc-600 mb-1">Task type</label>
+          <label className="block text-sm text-zinc-600 mb-1">
+            Task type
+            <InferredBadge line={line} field="taskType" />
+          </label>
           <select
             value={line.taskType}
             onChange={(e) => onChange('taskType', e.target.value)}
@@ -122,7 +143,10 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
         </div>
 
         <div>
-          <label className="block text-sm text-zinc-600 mb-1">Quality requirement</label>
+          <label className="block text-sm text-zinc-600 mb-1">
+            Quality requirement
+            <InferredBadge line={line} field="qualityRequirement" />
+          </label>
           <select
             value={line.qualityRequirement}
             onChange={(e) => onChange('qualityRequirement', e.target.value)}
@@ -137,6 +161,7 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
         <div>
           <label className="block text-sm text-zinc-600 mb-1">
             Repeated prefix share: {Math.round((line.cachedPrefixShare || 0) * 100)}%
+            <InferredBadge line={line} field="cachedPrefixShare" />
           </label>
           <input
             type="range"
@@ -152,6 +177,7 @@ export default function WorkloadLineForm({ line, models, index, onChange, onRemo
         <div>
           <label className="block text-sm text-zinc-600 mb-1">
             Batch-eligible share: {Math.round((line.batchEligibleShare || 0) * 100)}%
+            <InferredBadge line={line} field="batchEligibleShare" />
           </label>
           <input
             type="range"

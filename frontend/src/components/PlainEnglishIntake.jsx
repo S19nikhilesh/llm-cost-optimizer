@@ -67,7 +67,7 @@ export default function PlainEnglishIntake({ onExtracted }) {
       )}
       {success && (
         <p className="mt-2 text-sm text-emerald-700">
-          Extracted — review and edit the fields below.
+          Extracted — fields marked "AI" were inferred. Review and edit the fields below.
         </p>
       )}
     </div>

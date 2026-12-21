@@ -50,10 +50,21 @@ export default function WorkloadPage() {
     setLines(
       lines.map((line, i) => {
         if (i !== index) return line;
-        if (typeof fieldOrObj === 'object') {
-          return { ...line, ...fieldOrObj };
+  
+        const updated =
+          typeof fieldOrObj === 'object'
+            ? { ...line, ...fieldOrObj }
+            : { ...line, [fieldOrObj]: value };
+  
+        if (Array.isArray(updated.inferredFields)) {
+          const editedFields =
+            typeof fieldOrObj === 'object' ? Object.keys(fieldOrObj) : [fieldOrObj];
+          updated.inferredFields = updated.inferredFields.filter(
+            (f) => !editedFields.includes(f)
+          );
         }
-        return { ...line, [fieldOrObj]: value };
+  
+        return updated;
       })
     );
   };
