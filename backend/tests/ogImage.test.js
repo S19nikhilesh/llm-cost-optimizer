@@ -17,20 +17,16 @@ afterAll(async () => {
 });
 
 describe('GET /api/og-image/:id', () => {
-  it('returns an SVG image with the savings figure', async () => {
+  it('returns a 1200x630 PNG image', async () => {
     const app = createApp();
-    const post = await request(app).post('/api/report').send({
-      results: {
-        totalCurrentCost: 480,
-        totalOptimizedCost: 7.18,
-        totalSavings: 472.82,
-        annualSavings: 5673.89,
-        lines: [],
-      },
-    });
-    const res = await request(app).get(`/api/og-image/${post.body.id}`);
+    const post = await request(app)
+      .post('/api/report')
+      .send({ results: { annualSavings: 5673.89, lines: [] } });
+    const res = await request(app).get(`/api/og-image/${post.body.id}.png`);
     expect(res.status).toBe(200);
-    expect(res.headers['content-type']).toMatch(/svg/i);
-    expect(res.body.toString()).toContain('$5,673.89');
+    expect(res.headers['content-type']).toBe('image/png');
+    expect(res.body.subarray(1, 4).toString()).toBe('PNG');
+    expect(res.body.readUInt32BE(16)).toBe(1200);
+    expect(res.body.readUInt32BE(20)).toBe(630);
   });
 });

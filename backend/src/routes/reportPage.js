@@ -13,16 +13,15 @@ reportPageRouter.get('/:id', async (req, res) => {
 
   try {
     const report = await Report.findById(req.params.id);
-    if (!report) {
-      return res.status(404).send('Report not found');
-    }
+    if (!report) return res.status(404).send('Report not found');
 
+    const id = report._id.toString();
     const savings = formatMoney(report.results.annualSavings);
-    const savingsMonthly = formatMoney(report.results.totalSavings);
+    const monthly = formatMoney(report.results.totalSavings);
     const title = `Save ${savings}/year on LLM API costs`;
-    const description = `This workload can save ${savingsMonthly}/month — ${savings}/year. See the breakdown.`;
-    const ogImage = `${API_URL}/api/og-image/${req.params.id}`;
-    const pageUrl = `${API_URL}/report-page/${req.params.id}`;
+    const description = `This workload can save ${monthly}/month. See the breakdown.`;
+    const ogImage = `${API_URL}/api/og-image/${id}.png`;
+    const pageUrl = `${FRONTEND_URL}/report/${id}`;
 
     const html = `<!doctype html>
 <html lang="en">
@@ -32,17 +31,20 @@ reportPageRouter.get('/:id', async (req, res) => {
   <meta name="description" content="${description}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${ogImage}" />
   <meta property="og:url" content="${pageUrl}" />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="${ogImage}" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${title}" />
   <meta name="twitter:description" content="${description}" />
   <meta name="twitter:image" content="${ogImage}" />
 </head>
 <body>
-  <p>Loading report… <a href="${FRONTEND_URL}/report/${req.params.id}">Open the report</a></p>
-  <script>window.location.replace("${FRONTEND_URL}/report-view/${req.params.id}") ;</script>
+  <p>Loading report… <a href="${FRONTEND_URL}/report-view/${id}">Open the report</a></p>
+  <script>window.location.replace("${FRONTEND_URL}/report-view/${id}");</script>
 </body>
 </html>`;
 
