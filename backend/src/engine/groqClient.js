@@ -48,6 +48,7 @@ export async function extractWorkload(text, client) {
       model: 'openai/gpt-oss-20b',
       messages: [{ role: 'user', content: buildPrompt(text) }],
       response_format: { type: 'json_object' },
+      max_completion_tokens: 4000
     });
 
     const raw = completion.choices[0].message.content;
