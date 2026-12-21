@@ -32,15 +32,16 @@ export default function PlainEnglishIntake({ onExtracted }) {
 
   return (
     <div className="border border-zinc-200 rounded-lg p-4 bg-white mb-6">
-      <h2 className="text-sm font-medium text-zinc-700 mb-1">
+      <label htmlFor="intake-text" className="block text-sm font-medium text-zinc-800 mb-1">
         Describe your workload in plain English
-      </h2>
-      <p className="text-xs text-zinc-500 mb-3">
+      </label>
+      <p className="text-xs text-zinc-600 mb-3">
         Example: "We run a support bot on GPT-6.3-Astra, 40k chats a month,
         and a nightly job that tags 200k tickets on GPT-6-Luna."
       </p>
 
       <textarea
+        id="intake-text"
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={3}
@@ -49,7 +50,7 @@ export default function PlainEnglishIntake({ onExtracted }) {
       />
 
       <div className="flex items-center justify-between mt-2">
-        <span className={`text-xs ${tooLong ? 'text-red-600' : 'text-zinc-400'}`}>
+        <span className={`text-xs ${tooLong ? 'text-red-600' : 'text-zinc-600'}`}>
           {text.length} / {MAX_LENGTH}
         </span>
         <button

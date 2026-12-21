@@ -1,17 +1,21 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import WorkloadPage from './pages/WorkloadPage';
-import ResultsPage from './pages/ResultsPage';
-import PublicReportPage from './pages/PublicReportPage';
+
+const WorkloadPage = lazy(() => import('./pages/WorkloadPage'));
+const ResultsPage = lazy(() => import('./pages/ResultsPage'));
+const PublicReportPage = lazy(() => import('./pages/PublicReportPage'));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<WorkloadPage />} />
-        <Route path="/results" element={<ResultsPage />} />
-        <Route path="/report-view/:id" element={<PublicReportPage />} />
-        <Route path="/report/:id" element={<PublicReportPage />} />
-      </Routes>
+      <Suspense fallback={<div className="p-8 text-center text-sm text-gray-500">Loading…</div>}>
+        <Routes>
+          <Route path="/" element={<WorkloadPage />} />
+          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/report-view/:id" element={<PublicReportPage />} />
+          <Route path="/report/:id" element={<PublicReportPage />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
