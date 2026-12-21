@@ -35,3 +35,12 @@ Frontend: Vite + React + Tailwind + react-router scaffold, api client and localS
 **Learned:** Vercel rewrites + SPA + dynamic OG tags don't mix trivially — redirect loop happens when a rewritten path redirects to itself. Fixed by redirecting to a separate `/report-view/` path not in the rewrite list. WhatsApp and Telegram reject SVG for OG images — need PNG/JPEG with og:image:width/height. `res.body.toString()` not `res.text` for supertest binary responses. Render free tier doesn't auto-deploy on every push by default — manual deploy needed.
 **Stuck on:** Browser address bar shows `/report-view/:id` after redirect — copy-pasting it breaks WhatsApp preview. Fix planned: history.replaceState + Copy link button on public report page.
 **Tomorrow:** UI polish (history.replaceState, copy link button, tradeOff per top model, "before levers" note, AI inferred field marking), Resend transactional email, Lighthouse fixes, all remaining docs (README, ARCHITECTURE, RETRO, TESTS, MODEL_TIERS, PROMPTS, GTM, UNIT_ECONOMICS, CUSTOMER_CONVERSATIONS, LANDING_COPY, METRICS), demo video + screenshots, final submission.
+
+--------------------------------------------------------------------------------------------------------------------------
+
+## Day 5 — 2026-12-21
+**Hours worked:** 12
+**Shipped today:** Final UI polish — emerald brand theme, responsive layout, accessibility fixes (form labels, ids, contrast), lazy-loaded routes, Google Fonts preload. Deployed Lighthouse: Performance 87, Accessibility 97, Best Practices 100, SEO 100. Wrote remaining docs — README, ARCHITECTURE, RETRO, TESTS, MODEL_TIERS, PROMPTS, GTM, UNIT_ECONOMICS, LANDING_COPY, METRICS. Captured screenshots. Verified OG preview on WhatsApp with dynamic SVG image. Two customer conversations completed.
+**Learned:** Deployed Lighthouse differs from localhost (dev build includes React dev files, Vite client, HMR). Accessibility fixes (htmlFor/id pairing) gave the biggest jump — 72 → 97. WhatsApp renders SVG OG images correctly; Render cold start can delay image fetch — warming the backend helps. Pricing verification date matters more than expected — both conversations flagged it.
+**Stuck on:** Only completed 2 of the required 3 customer conversations; did not have time to reach a third LLM API spender.
+**Tomorrow:** Submit via Google Form.
