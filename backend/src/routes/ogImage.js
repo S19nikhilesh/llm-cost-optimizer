@@ -1,6 +1,5 @@
 import express from 'express';
 import { Report } from '../models/Report.js';
-import { Resvg } from '@resvg/resvg-js';
 
 export const ogImageRouter = express.Router();
 
@@ -11,9 +10,7 @@ function formatMoney(n) {
 ogImageRouter.get('/:id', async (req, res) => {
   try {
     const report = await Report.findById(req.params.id);
-    if (!report) {
-      return res.status(404).send('Report not found');
-    }
+    if (!report) return res.status(404).send('Report not found');
 
     const savings = formatMoney(report.results.annualSavings);
 
@@ -25,13 +22,9 @@ ogImageRouter.get('/:id', async (req, res) => {
   <text x="80" y="560" font-family="Arial, sans-serif" font-size="30" fill="#71717a">See your report → llm-cost-optimizer</text>
 </svg>`;
 
-    const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } });
-    const pngBuffer = resvg.render().asPng();
-
-    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Content-Type', 'image/svg+xml');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    return res.send(pngBuffer);
-    
+    return res.send(svg);
   } catch {
     return res.status(404).send('Report not found');
   }

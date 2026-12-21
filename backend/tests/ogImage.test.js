@@ -30,7 +30,7 @@ describe('GET /api/og-image/:id', () => {
     });
     const res = await request(app).get(`/api/og-image/${post.body.id}`);
     expect(res.status).toBe(200);
-    expect(res.headers['content-type']).toMatch(/png/i);
-    expect(res.body.length).toBeGreaterThan(1000);
+    expect(res.headers['content-type']).toMatch(/svg/i);
+    expect(res.body.toString()).toContain('$5,673.89');
   });
 });
